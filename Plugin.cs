@@ -102,7 +102,19 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin()
     {
-        config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        // Keep a copy of the settings file each time it loads, so a future update that can't read it
+        // doesn't lose them: the copy is the last one that loaded.
+        var loaded = PluginInterface.GetPluginConfig() as Configuration;
+        if (loaded != null && PluginInterface.ConfigFile.Exists)
+        {
+            try { File.Copy(PluginInterface.ConfigFile.FullName, PluginInterface.ConfigFile.FullName + ".bak", overwrite: true); }
+            catch (Exception ex) { Log.Warning(ex, "Couldn't back up the settings file."); }
+        }
+        else if (loaded == null && PluginInterface.ConfigFile.Exists)
+        {
+            Log.Error("The settings file couldn't be read. Your last good copy is WillOBars.json.bak.");
+        }
+        config = loaded ?? new Configuration();
         if (config.Normalize())
             PluginInterface.SavePluginConfig(config);
 

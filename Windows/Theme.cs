@@ -34,14 +34,16 @@ internal static class Theme
     // Light: the site's default grey-violet. Dark: the site's body.dark colours.
     public static Vector4 Background => UseDalamud ? D(ImGuiCol.WindowBg) : Dark ? Rgb(43, 43, 52) : Rgb(107, 107, 121);
     public static Vector4 TitleBg    => Dark ? Rgb(34, 34, 42) : Rgb(88, 88, 102);
+    /// <summary>The navigation rail: a shade darker than the window, like WahTools' sidebar.</summary>
+    public static Vector4 SidebarBg => UseDalamud ? D(ImGuiCol.TitleBg) : TitleBg;
     public static Vector4 TitleBgOn  => Dark ? Rgb(40, 38, 50) : Rgb(96, 92, 112);
     public static Vector4 Text       => UseDalamud ? D(ImGuiCol.Text) : Dark ? Rgb(220, 216, 216) : Rgb(235, 231, 231);
     public static Vector4 TextSoft   => Text with { W = 0.92f };
     // Secondary text: lighter than before (was 0.55 / 0.60) so it's easier to read.
     public static Vector4 Muted      => Text with { W = Dark ? 0.72f : 0.76f };
-    public static Vector4 Glass      => UseDalamud ? D(ImGuiCol.FrameBg) with { W = D(ImGuiCol.FrameBg).W * 0.6f } : new(1f, 1f, 1f, Dark ? 0.05f : 0.08f);
-    public static Vector4 GlassHover => UseDalamud ? D(ImGuiCol.FrameBgHovered) : new(1f, 1f, 1f, Dark ? 0.10f : 0.14f);
-    public static Vector4 Border     => UseDalamud ? D(ImGuiCol.Border) with { W = Math.Max(D(ImGuiCol.Border).W, 0.5f) } : new(1f, 1f, 1f, Dark ? 0.18f : 0.25f);
+    public static Vector4 Glass      => UseDalamud ? D(ImGuiCol.FrameBg) with { W = D(ImGuiCol.FrameBg).W * 0.6f } : new(1f, 1f, 1f, Dark ? 0.03f : 0.06f);
+    public static Vector4 GlassHover => UseDalamud ? D(ImGuiCol.FrameBgHovered) : new(1f, 1f, 1f, Dark ? 0.06f : 0.10f);
+    public static Vector4 Border     => UseDalamud ? D(ImGuiCol.Border) with { W = Math.Max(D(ImGuiCol.Border).W, 0.5f) } : new(1f, 1f, 1f, Dark ? 0.10f : 0.18f);
     public static Vector4 Field      => UseDalamud ? D(ImGuiCol.FrameBg) : new(1f, 1f, 1f, Dark ? 0.07f : 0.10f);
 
     /// <summary>The website pink. Always used for the swinging "o", whatever the theme.</summary>
@@ -131,17 +133,17 @@ internal static class Theme
         Color(ImGuiCol.ResizeGripHovered, Pink with { W = 0.7f });
         Color(ImGuiCol.ResizeGripActive, Pink);
 
-        Var(ImGuiStyleVar.WindowRounding, S(16));
+        Var(ImGuiStyleVar.WindowRounding, S(4));
         Var(ImGuiStyleVar.WindowBorderSize, 1f);
-        Var(ImGuiStyleVar.WindowPadding, new Vector2(S(16), S(14)));
-        Var(ImGuiStyleVar.FrameRounding, S(8));
+        Var(ImGuiStyleVar.WindowPadding, new Vector2(S(12), S(10)));
+        Var(ImGuiStyleVar.FrameRounding, S(2));
         Var(ImGuiStyleVar.FrameBorderSize, 1f);
-        Var(ImGuiStyleVar.FramePadding, new Vector2(S(10), S(5)));
-        Var(ImGuiStyleVar.ItemSpacing, new Vector2(S(8), S(7)));
-        Var(ImGuiStyleVar.TabRounding, S(8));
-        Var(ImGuiStyleVar.GrabRounding, S(8));
-        Var(ImGuiStyleVar.ScrollbarRounding, S(8));
-        Var(ImGuiStyleVar.PopupRounding, S(8));
+        Var(ImGuiStyleVar.FramePadding, new Vector2(S(8), Compact ? S(2) : S(4)));
+        Var(ImGuiStyleVar.ItemSpacing, new Vector2(S(8), Compact ? S(3) : S(5)));
+        Var(ImGuiStyleVar.TabRounding, S(3));
+        Var(ImGuiStyleVar.GrabRounding, S(2));
+        Var(ImGuiStyleVar.ScrollbarRounding, S(2));
+        Var(ImGuiStyleVar.PopupRounding, S(3));
     }
 
     public static void Pop()
@@ -174,10 +176,6 @@ internal static class Theme
 
     public const string KofiUrl = "https://ko-fi.com/willocinnamon";
 
-    /// <summary>
-    /// Glass button with an icon and a label (used for Ko-fi / GitHub). The border turns pink on hover;
-    /// <paramref name="rainbow"/> makes the label's letters cycle through soft rainbow colours.
-    /// </summary>
     public const string DiscordUrl = "https://discord.gg/9Zgb3xyNst";
 
     // The Discord button's word fades slowly through these soft colours: pink, lavender, sky blue, mint.
@@ -211,8 +209,8 @@ internal static class Theme
         var active = ImGui.IsItemActive();
 
         var dl = ImGui.GetWindowDrawList();
-        dl.AddRectFilled(pos, pos + new Vector2(w, h), ImGui.GetColorU32(active ? GlassHover with { W = GlassHover.W + 0.06f } : hovered ? GlassHover : Glass), R(10));
-        dl.AddRect(pos, pos + new Vector2(w, h), ImGui.GetColorU32(hovered ? (UseDalamud ? Text : Pink) : Border), R(10), ImDrawFlags.None, hovered ? S(1.6f) : S(1.2f));
+        dl.AddRectFilled(pos, pos + new Vector2(w, h), ImGui.GetColorU32(active ? GlassHover with { W = GlassHover.W + 0.06f } : hovered ? GlassHover : Glass), R(4));
+        dl.AddRect(pos, pos + new Vector2(w, h), ImGui.GetColorU32(hovered ? (UseDalamud ? Text : Pink) : Border), R(4), ImDrawFlags.None, hovered ? S(1.6f) : S(1.2f));
 
         var startX = pos.X + (w - (iconW + gap + labelW)) / 2f;
         var cy = pos.Y + h / 2f;
@@ -239,6 +237,10 @@ internal static class Theme
         return clicked;
     }
 
+    /// <summary>
+    /// Glass button with an icon and a label (used for Ko-fi / GitHub). The border turns pink on hover;
+    /// <paramref name="rainbow"/> makes the label's letters cycle through soft rainbow colours.
+    /// </summary>
     public static bool LinkButton(string id, FontAwesomeIcon icon, string label, bool rainbow = false, float width = 0)
     {
         var h = ImGui.GetFrameHeight() + S(4);
@@ -258,8 +260,8 @@ internal static class Theme
         var active = ImGui.IsItemActive();
 
         var dl = ImGui.GetWindowDrawList();
-        dl.AddRectFilled(pos, pos + new Vector2(w, h), ImGui.GetColorU32(active ? GlassHover with { W = GlassHover.W + 0.06f } : hovered ? GlassHover : Glass), R(10));
-        dl.AddRect(pos, pos + new Vector2(w, h), ImGui.GetColorU32(hovered ? (UseDalamud ? Text : Pink) : Border), R(10), ImDrawFlags.None, hovered ? S(1.6f) : S(1.2f));
+        dl.AddRectFilled(pos, pos + new Vector2(w, h), ImGui.GetColorU32(active ? GlassHover with { W = GlassHover.W + 0.06f } : hovered ? GlassHover : Glass), R(4));
+        dl.AddRect(pos, pos + new Vector2(w, h), ImGui.GetColorU32(hovered ? (UseDalamud ? Text : Pink) : Border), R(4), ImDrawFlags.None, S(1f));
 
         var startX = pos.X + (w - (iconW + gap + labelW)) / 2f;
         var cy = pos.Y + h / 2f;
@@ -306,9 +308,9 @@ internal static class Theme
         var dl = ImGui.GetWindowDrawList();
         var fill = on ? Pink : Glass;
         var textCol = on ? OnPink : Muted;
-        var round = UseDalamud ? R(0) : height / 2f;
+        var round = R(3);
         dl.AddRectFilled(pos, pos + new Vector2(w, height), ImGui.GetColorU32(fill), round);
-        dl.AddRect(pos, pos + new Vector2(w, height), ImGui.GetColorU32(on ? Outline : Border), round, ImDrawFlags.None, S(1.5f));
+        dl.AddRect(pos, pos + new Vector2(w, height), ImGui.GetColorU32(on ? Pink : Border), round, ImDrawFlags.None, S(1f));
 
         var startX = pos.X + (w - (iconW + gap + labelW)) / 2f;
         var cy = pos.Y + height / 2f;
@@ -351,19 +353,87 @@ internal static class Theme
 
     /// <summary>Pink button with readable text in both themes.</summary>
     public static bool Button(string label, Vector2 size = default)
+        => Btn(label, size, filled: true);
+
+    public static bool SmallButton(string label)
+        => Btn(label, new Vector2(0, ImGui.GetFrameHeight() * 0.8f), filled: true);
+
+    /// <summary>How far each button has been pressed, 0 (resting) to 1 (held down), by the button's id.</summary>
+    private static readonly Dictionary<uint, float> pressed = new();
+
+    /// <summary>
+    /// The plugin's button: a square with a slightly rounded corner. It squashes a little while held down and
+    /// shows a soft pink ring on hover. A filled button is solid pink; an outlined one is pink-edged and goes
+    /// faintly pink when hovered. A disabled button fades and ignores clicks. Returns true when clicked.
+    /// </summary>
+    public static bool Btn(string label, Vector2 size, bool filled = false, bool on = false)
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, OnPink);
-        var clicked = ImGui.Button(label, size);
-        ImGui.PopStyleColor();
+        var id = ImGui.GetID(label);
+        var w = size.X > 0 ? size.X : ImGui.CalcTextSize(label).X + S(24);
+        var h = size.Y > 0 ? size.Y : ImGui.GetFrameHeight();
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton("##btn" + label, new Vector2(w, h));
+        var hovered = ImGui.IsItemHovered();
+        var held = ImGui.IsItemActive();
+
+        // Ease the squash in and out, so a click reads as a press and a release.
+        var anim = pressed.TryGetValue(id, out var a) ? a : 0f;
+        var target = held ? 1f : 0f;
+        anim += (target - anim) * Math.Min(1f, ImGui.GetIO().DeltaTime * 14f);
+        pressed[id] = anim;
+        var scale = 1f - 0.06f * anim;
+        var sw = w * scale;
+        var sh = h * scale;
+        var rc = pos + new Vector2((w - sw) / 2f, (h - sh) / 2f);
+
+        var alpha = ImGui.GetStyle().Alpha; // a disabled button draws at the disabled alpha
+        Vector4 Fade(Vector4 c) => c with { W = c.W * alpha };
+        var round = UseDalamud ? R(0) : S(4);
+        var dl = ImGui.GetWindowDrawList();
+
+        if (hovered && !held)
+            dl.AddRect(pos - new Vector2(S(3)), pos + new Vector2(w + S(3), h + S(3)), ImGui.GetColorU32(Fade(Pink with { W = 0.25f })), round + S(3), ImDrawFlags.None, S(2));
+
+        Vector4 fill, edge, text;
+        if (filled)
+        {
+            fill = on || !hovered ? Pink : ButtonHover;
+            edge = Pink;
+            text = OnPink;
+        }
+        else
+        {
+            fill = hovered ? GlassHover : new Vector4(0, 0, 0, 0);
+            edge = Pink;
+            text = Text;
+        }
+        dl.AddRectFilled(rc, rc + new Vector2(sw, sh), ImGui.GetColorU32(Fade(fill)), round);
+        dl.AddRect(rc, rc + new Vector2(sw, sh), ImGui.GetColorU32(Fade(edge)), round, ImDrawFlags.None, S(1.4f));
+        var ts = ImGui.CalcTextSize(label);
+        dl.AddText(rc + new Vector2((sw - ts.X) / 2f, (sh - ts.Y) / 2f), ImGui.GetColorU32(Fade(text)), label);
+        if (hovered)
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         return clicked;
     }
 
-    public static bool SmallButton(string label)
+    /// <summary>
+    /// The round minimize / expand button at the cursor, for the current card. Returns the card's collapsed state
+    /// after any click (<paramref name="alsoToggle"/>: something else, like the title, was clicked too).
+    /// </summary>
+    public static bool FoldButton(ICollection<string> collapsed, Action save, bool closed, bool alsoToggle = false)
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, OnPink);
-        var clicked = ImGui.SmallButton(label);
-        ImGui.PopStyleColor();
-        return clicked;
+        var toggle = alsoToggle;
+        if (IconCircle("##fold", closed ? FontAwesomeIcon.Plus : FontAwesomeIcon.Minus, Text, ImGui.GetFrameHeight()))
+            toggle = true;
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(closed ? "Expand" : "Minimize");
+        if (!toggle)
+            return closed;
+        if (!collapsed.Remove(CardId))
+            collapsed.Add(CardId);
+        save();
+        CardToggled = true;
+        return !closed;
     }
 
     /// <summary>Thin rounded pink bar, like the one at the top of the site's containers.</summary>
@@ -372,7 +442,7 @@ internal static class Theme
         var avail = ImGui.GetContentRegionAvail().X;
         var width = avail * widthFraction;
         var pos = ImGui.GetCursorScreenPos() + new Vector2((avail - width) / 2f, 0);
-        var h = S(4);
+        var h = S(2);
         ImGui.GetWindowDrawList().AddRectFilled(pos, pos + new Vector2(width, h), ImGui.GetColorU32(Pink), h);
         ImGui.Dummy(new Vector2(avail, h));
     }
@@ -462,19 +532,9 @@ internal static class Theme
         var center = pos + new Vector2(diameter / 2f);
         var radius = diameter / 2f;
         var fill = ImGui.GetColorU32(active ? GlassHover with { W = GlassHover.W + 0.06f } : hovered ? GlassHover : Glass);
-        if (UseDalamud)
-        {
-            // Dalamud theme: a small rounded square like Dalamud's own buttons.
-            dl.AddRectFilled(pos, pos + new Vector2(diameter), fill, R(0));
-            dl.AddRect(pos, pos + new Vector2(diameter), ImGui.GetColorU32(hovered ? Text : Border), R(0), ImDrawFlags.None, S(1.2f));
-        }
-        else
-        {
-            dl.AddCircleFilled(center, radius, fill, 32);
-            // Thin pink outline (brighter and a touch thicker while hovered).
-            var stroke = pinkStroke ? (hovered ? ButtonHover : Pink with { W = 0.85f }) : (hovered ? Pink : Border);
-            dl.AddCircle(center, radius - 1f, ImGui.GetColorU32(stroke), 32, hovered ? S(2f) : S(1.5f));
-        }
+        // A small flat square with a hairline edge; the edge turns pink on hover.
+        dl.AddRectFilled(pos, pos + new Vector2(diameter), fill, R(3));
+        dl.AddRect(pos, pos + new Vector2(diameter), ImGui.GetColorU32(hovered ? (UseDalamud ? Text : Pink) : Border), R(3), ImDrawFlags.None, S(1f));
 
         using (Plugin.PluginInterface.UiBuilder.IconFontHandle.Push())
         {
@@ -550,7 +610,7 @@ internal static class Theme
     public const string BrandName = "Will-o-Bars";
 
     /// <summary>
-    /// Wrapped text where every "Will-o-Bars" gets its pink "o", like the website's title.
+    /// Wrapped text where every "Will-o-Muter" gets its pink "o", like the website's title.
     /// <paramref name="rightEdge"/> is the screen X to wrap at (defaults to the window's content edge).
     /// </summary>
     public static void BrandText(string text, Vector4 color, float? rightEdge = null)
@@ -578,17 +638,12 @@ internal static class Theme
 
         var right = rightEdge ?? ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
         var first = true;
-        for (var n = 0; n < pieces.Count; n++)
+        foreach (var (piece, col, glue) in pieces)
         {
-            var (piece, col, glue) = pieces[n];
             if (!first)
             {
-                // A piece and everything glued after it (the whole name) must fit, or it all moves to the next line.
-                var together = piece;
-                for (var m = n + 1; m < pieces.Count && pieces[m].Glue; m++)
-                    together += pieces[m].Text;
                 var x = ImGui.GetItemRectMax().X;
-                if (glue || x + ImGui.CalcTextSize(together.TrimEnd()).X <= right)
+                if (glue || x + ImGui.CalcTextSize(piece.TrimEnd()).X <= right)
                     ImGui.SameLine(0, 0);
             }
 
@@ -633,8 +688,7 @@ internal static class Theme
         var size = textSize + pad * 2;
         var pos = ImGui.GetCursorScreenPos();
         var dl = ImGui.GetWindowDrawList();
-        dl.AddRectFilled(pos, pos + size, ImGui.GetColorU32(fill), R(8));
-        dl.AddRect(pos, pos + size, ImGui.GetColorU32(Outline), R(8));
+        dl.AddRectFilled(pos, pos + size, ImGui.GetColorU32(fill), R(3));
 
         // Centre the visible letters, not the font's line box (which has extra room below for descenders).
         var ink = InkBounds(text);
@@ -704,102 +758,16 @@ internal static class Theme
     /// <summary>Left/right screen X of the current card's inner area (valid while a card body is drawing).</summary>
     public static float CardInnerLeft { get; private set; }
     public static float CardInnerRight { get; private set; }
+    /// <summary>Tighter spacing and padding (set from the settings before each draw).</summary>
+    public static bool Compact { get; set; }
+
     public static float CardInnerWidth => CardInnerRight - CardInnerLeft;
-
-    // ---- collapsible cards
-
-    /// <summary>Id of the card being drawn (the key its collapsed state is saved under).</summary>
-    public static string CardId { get; private set; } = string.Empty;
-
-    /// <summary>Set when a card was just collapsed or expanded; the window reads and clears it to resize itself.</summary>
-    public static bool CardToggled { get; set; }
-
-    /// <summary>Right edge (screen X) for widgets on a card's title row: just left of the minimize button.</summary>
-    public static float CardTitleRight { get; private set; }
-
-    /// <summary>Top (screen Y) and height of the title row, for placing those widgets.</summary>
-    public static float CardTitleTop { get; private set; }
-    public static float CardTitleHeight { get; private set; }
-
-    /// <summary>Card title: pink, in the title font (Nunito).</summary>
-    public static void CardTitle(IFontHandle font, string text)
-    {
-        using (font.Available ? font.Push() : null)
-        {
-            ImGui.SetWindowFontScale(0.6f);
-            ImGui.TextColored(AccentText, text);
-            ImGui.SetWindowFontScale(1f);
-        }
-    }
-
-    /// <summary>
-    /// The round minimize / expand button at the cursor, for the current card. Returns the card's collapsed state
-    /// after any click (<paramref name="alsoToggle"/>: something else, like the title, was clicked too).
-    /// </summary>
-    public static bool FoldButton(ICollection<string> collapsed, Action save, bool closed, bool alsoToggle = false)
-    {
-        var toggle = alsoToggle;
-        if (IconCircle("##fold", closed ? FontAwesomeIcon.Plus : FontAwesomeIcon.Minus, Text, ImGui.GetFrameHeight()))
-            toggle = true;
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(closed ? "Expand" : "Minimize");
-        if (!toggle)
-            return closed;
-        if (!collapsed.Remove(CardId))
-            collapsed.Add(CardId);
-        save();
-        CardToggled = true;
-        return !closed;
-    }
-
-    /// <summary>
-    /// The top row of a card: the title and, at the right, a round button that collapses or expands it (clicking the
-    /// title does the same). A short <paramref name="summary"/> shows next to the title while collapsed. Returns
-    /// true when the card is open; when it isn't, draw nothing else except widgets that belong on the title row.
-    /// </summary>
-    public static bool CardHeader(IFontHandle font, string title, ICollection<string> collapsed, Action save, string? summary = null)
-    {
-        var closed = collapsed.Contains(CardId);
-        var d = ImGui.GetFrameHeight();
-        var left = CardInnerLeft;
-        var top = ImGui.GetCursorScreenPos();
-
-        CardTitle(font, title);
-        var titleH = ImGui.GetItemRectSize().Y;
-        var hovered = ImGui.IsItemHovered();
-        var rowH = Math.Max(titleH, d);
-        if (closed && !string.IsNullOrEmpty(summary))
-        {
-            ImGui.SameLine(0, S(8));
-            ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, top.Y + (titleH - ImGui.GetTextLineHeight()) / 2f));
-            ImGui.TextColored(Muted, summary);
-        }
-
-        var toggle = false;
-        if (hovered)
-        {
-            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            toggle = ImGui.IsMouseClicked(ImGuiMouseButton.Left);
-        }
-
-        ImGui.SetCursorScreenPos(new Vector2(CardInnerRight - d, top.Y + (rowH - d) / 2f));
-        closed = FoldButton(collapsed, save, closed, toggle);
-
-        CardTitleRight = CardInnerRight - d - S(8);
-        CardTitleTop = top.Y;
-        CardTitleHeight = rowH;
-
-        ImGui.SetCursorScreenPos(new Vector2(left, top.Y + rowH));
-        ImGui.Dummy(Vector2.Zero);
-        return !closed;
-    }
 
     // Cards can contain other cards. Only the outermost one splits the draw list, into 3 layers:
     // 0 = outer card background, 1 = backgrounds of cards inside it, 2 = everything else.
     private static int cardDepth;
-    private static nint cardDrawList; // the window draw list the outermost open card split
 
-    /// <summary>Soft pink → purple colour that slowly cycles, for things Will-o-Bars is actively doing.</summary>
+    /// <summary>Soft pink → purple colour that slowly cycles, for things Will-o-Muter is actively doing.</summary>
     public static Vector4 Glow(float offset = 0f)
     {
         var t = (MathF.Sin((float)ImGui.GetTime() * 1.6f + offset) + 1f) / 2f;
@@ -811,26 +779,104 @@ internal static class Theme
     /// <summary>Height the last card needed for its content (before any minimum height).</summary>
     public static float LastCardHeight { get; private set; }
 
-    public static unsafe void Card(string id, Action body, float width = 0, bool glow = false, float minHeight = 0)
+    /// <summary>Id of the card being drawn (the key its collapsed state is saved under).</summary>
+    public static string CardId { get; private set; } = string.Empty;
+
+    /// <summary>Set when a card was just collapsed or expanded.</summary>
+    public static bool CardToggled { get; set; }
+
+    /// <summary>Screen X where widgets on a card's title row end (the card's inner right edge).</summary>
+    public static float CardTitleRight { get; private set; }
+
+    /// <summary>Top (screen Y) and height of the title row, for placing widgets on it.</summary>
+    public static float CardTitleTop { get; private set; }
+    public static float CardTitleHeight { get; private set; }
+
+    /// <summary>
+    /// The top row of a card: chevron and title in the new style. Clicking the chevron or title collapses or
+    /// expands the card (saved through <paramref name="save"/>). A short <paramref name="summary"/> shows next to
+    /// the title while collapsed. Returns true when the card is open; widgets for the title row go at
+    /// <see cref="CardTitleRight"/>.
+    /// </summary>
+    public static bool CardHeader(IFontHandle font, string title, ICollection<string> collapsed, Action save, string? summary = null)
     {
-        var dl = ImGui.GetWindowDrawList();
-        var pad = new Vector2(S(12), S(9));
+        var closed = collapsed.Contains(CardId);
+        var rowH = ImGui.GetFrameHeight();
+        var left = CardInnerLeft;
         var start = ImGui.GetCursorScreenPos();
 
-        // A card in another window (a popup opened from inside a card) starts its own layers there: the outer
-        // card's layers belong to the other window's drawing.
-        var here = (nint)dl.Handle;
-        var outer = cardDepth == 0 || here != cardDrawList;
-        var otherWindow = cardDepth > 0 && outer;
-        var (prevDepth, prevList) = (cardDepth, cardDrawList);
+        ImGui.AlignTextToFramePadding();
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+            ImGui.TextColored(Muted, (closed ? FontAwesomeIcon.ChevronRight : FontAwesomeIcon.ChevronDown).ToIconString());
+        ImGui.SameLine(0, S(6));
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextColored(Text, title);
+        var end = ImGui.GetItemRectMax();
+        var hovered = ImGui.IsItemHovered();
+
+        if (closed && !string.IsNullOrEmpty(summary))
+        {
+            ImGui.SameLine(0, S(10));
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(Muted, summary);
+        }
+
+        // Only the chevron and title are the button, so the widgets on the right of the row keep working.
+        var after = ImGui.GetCursorScreenPos();
+        ImGui.SetCursorScreenPos(start);
+        if (ImGui.InvisibleButton("##collapse" + CardId, new Vector2(Math.Max(end.X - start.X, 1), Math.Max(end.Y - start.Y, rowH))))
+        {
+            if (!collapsed.Remove(CardId))
+                collapsed.Add(CardId);
+            CardToggled = true;
+            save();
+        }
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            ImGui.SetTooltip(closed ? "Show" : "Hide");
+        }
+        ImGui.SetCursorScreenPos(after);
+
+        CardTitleRight = CardInnerRight;
+        CardTitleTop = start.Y;
+        CardTitleHeight = Math.Max(rowH, end.Y - start.Y);
+        ImGui.SetCursorScreenPos(new Vector2(left, start.Y + CardTitleHeight));
+        ImGui.Dummy(Vector2.Zero);
+        return !closed;
+    }
+
+    /// <summary>
+    /// A card: a flat glass panel with a thin border (pink when glowing). Its body is drawn inside, and
+    /// <see cref="CardHeader"/> gives it a collapsible title row.
+    /// </summary>
+    public static void Card(string id, Action body, float width = 0, bool glow = false, float minHeight = 0)
+    {
+        var prevId = CardId;
+        CardId = id;
+        try
+        {
+            CardBody(id, body, width, glow, minHeight);
+        }
+        finally
+        {
+            CardId = prevId;
+        }
+    }
+
+    private static void CardBody(string id, Action body, float width, bool glow, float minHeight)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var pad = new Vector2(S(10), S(7));
+        var start = ImGui.GetCursorScreenPos();
         if (width <= 0)
-            width = outer ? ImGui.GetContentRegionAvail().X : CardInnerRight - start.X;
+            width = cardDepth > 0 ? CardInnerRight - start.X : ImGui.GetContentRegionAvail().X;
+
+        var outer = cardDepth == 0;
         if (outer)
         {
             dl.ChannelsSplit(3);
             dl.ChannelsSetCurrent(2);
-            cardDepth = 0;
-            cardDrawList = here;
         }
 
         var (prevLeft, prevRight) = (CardInnerLeft, CardInnerRight);
@@ -839,8 +885,6 @@ internal static class Theme
         ImGui.SetCursorScreenPos(start + pad);
         CardInnerLeft = start.X + pad.X;
         CardInnerRight = start.X + width - pad.X;
-        var prevCardId = CardId;
-        CardId = id;
         ImGui.PushID(id);
         ImGui.BeginGroup();
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width - pad.X * 2);
@@ -855,11 +899,8 @@ internal static class Theme
             ImGui.PopTextWrapPos();
             ImGui.EndGroup();
             ImGui.PopID();
-            CardId = prevCardId;
             cardDepth--;
         }
-        if (outer)
-            (cardDepth, cardDrawList) = (prevDepth, prevList);
 
         var end = new Vector2(start.X + width, ImGui.GetItemRectMax().Y + pad.Y);
         LastCardHeight = end.Y - start.Y;
@@ -868,24 +909,23 @@ internal static class Theme
         var hovered = ImGui.IsMouseHoveringRect(start, end);
 
         dl.ChannelsSetCurrent(outer ? 0 : 1);
-        dl.AddRectFilled(start, end, ImGui.GetColorU32(hovered && !UseDalamud ? GlassHover : Glass), R(16));
+        dl.AddRectFilled(start, end, ImGui.GetColorU32(Glass), R(3));
         if (glow)
         {
             // Animated border: a faint wide halo plus a crisp line, shifting between pink and purple.
             var c = Glow();
-            dl.AddRect(start - new Vector2(S(1.5f)), end + new Vector2(S(1.5f)), ImGui.GetColorU32(c with { W = 0.35f }), R(16) + S(1.5f), ImDrawFlags.None, S(3f));
-            dl.AddRect(start, end, ImGui.GetColorU32(c), R(16), ImDrawFlags.None, S(1.8f));
+            dl.AddRect(start, end, ImGui.GetColorU32(c), R(3), ImDrawFlags.None, S(1.2f));
         }
         else
         {
-            dl.AddRect(start, end, ImGui.GetColorU32(hovered && !UseDalamud ? Pink : Border), R(16));
+            dl.AddRect(start, end, ImGui.GetColorU32(Border), R(3));
         }
         if (outer)
             dl.ChannelsMerge();
         else
             dl.ChannelsSetCurrent(2);
 
-        if (!outer || otherWindow)
+        if (!outer)
             (CardInnerLeft, CardInnerRight) = (prevLeft, prevRight);
 
         ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));

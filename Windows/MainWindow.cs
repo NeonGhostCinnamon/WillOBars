@@ -26,7 +26,7 @@ public sealed class MainWindow : Window
 
     private static readonly WindowSizeConstraints NormalConstraints = new()
     {
-        MinimumSize = new Vector2(320, 120),
+        MinimumSize = new Vector2(440, 300),
         MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
     };
 
@@ -92,23 +92,6 @@ public sealed class MainWindow : Window
             resetSizeCondition = !minimized;
         }
 
-        // Not minimized: the window is always exactly as tall as its content (up to 90% of the screen),
-        // so folding/unfolding a card shrinks/grows it. While you hold the mouse to resize the edge,
-        // it's left alone so the width can be changed.
-        if (!minimized && sizeOnce == null && fitHeight > 0
-            && !(ImGui.IsMouseDown(ImGuiMouseButton.Left) && !dragging && ImGui.IsMouseDragging(ImGuiMouseButton.Left)))
-        {
-            var maxH = ImGui.GetMainViewport().WorkSize.Y * 0.9f;
-            var fits = fitHeight + S(2) <= maxH;
-            // When everything fits there's no scrollbar at all. Otherwise a scrollbar popping in and out
-            // makes the content narrower/wider (icons wrap), which changes the height, which toggles the
-            // scrollbar again: the window kept jumping.
-            if (fits) Flags |= ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
-            else Flags &= ~(ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-            Size = new Vector2(fitWidth, MathF.Ceiling(fits ? fitHeight + S(2) : maxH)) / ImGuiHelpers.GlobalScale;
-            SizeCondition = ImGuiCond.Always;
-        }
-
         Theme.Push();
 
         if (minimized)
@@ -166,33 +149,20 @@ public sealed class MainWindow : Window
 
         DrawHeader();
         Theme.AccentBar();
-        ImGuiHelpers.ScaledDummy(4f);
+        ImGuiHelpers.ScaledDummy(2f);
 
-        DrawStatusCard();
-        DrawTabs();
+        var footerH = ImGui.GetFrameHeight() + S(14);
+        DrawTabs(Math.Max(S(200), ImGui.GetContentRegionAvail().Y - footerH));
         DrawFooter();
 
-        FitHeightToContent();
+        LastPos = ImGui.GetWindowPos();
+        LastSize = ImGui.GetWindowSize();
         fileDialog.Draw();
     }
 
     /// <summary>Where the window was last frame (the rule editor opens beside it).</summary>
     public Vector2 LastPos { get; private set; }
     public Vector2 LastSize { get; private set; }
-
-    // Height of everything in the window last frame, and the width the window had.
-    private float fitHeight;
-    private float fitWidth;
-
-    /// <summary>Remember how tall the content is; PreDraw sizes the window to it on the next frame.</summary>
-    private void FitHeightToContent()
-    {
-        var style = ImGui.GetStyle();
-        fitHeight = ImGui.GetCursorPosY() - style.ItemSpacing.Y + style.WindowPadding.Y;
-        fitWidth = ImGui.GetWindowSize().X;
-        LastPos = ImGui.GetWindowPos();
-        LastSize = ImGui.GetWindowSize();
-    }
 
     // ---------------------------------------------------------------- header
 
@@ -441,38 +411,86 @@ public sealed class MainWindow : Window
 
     // ---------------------------------------------------------------- tabs
 
-    private void DrawTabs()
+    /// <summary>The page picked in the nav rail.</summary>
+    private string mainTab = "Hotbars";
+
+    private static readonly (string Key, string Label)[] NavPages =
     {
-        using var bar = ImRaii.TabBar("##tabs");
-        if (!bar.Success)
+        ("Hotbars", "Hotbars"), ("Backups", "Backups"),
+    };
+
+    /// <summary>Left: the nav rail (pages and Settings). Right: the open page, with the status card on top.</summary>
+    private void DrawTabs(float height)
+    {
+        var navWidth = S(124);
+        using (ImRaii.PushColor(ImGuiCol.ChildBg, Theme.SidebarBg))
+        using (ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, new Vector2(S(4), S(6))))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ChildRounding, Theme.R(3)))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ChildBorderSize, 0f))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(0, S(2))))
+        using (var nav = ImRaii.Child("##nav", new Vector2(navWidth, height), false,
+            ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoScrollbar))
+        {
+            if (nav.Success)
+            {
+                foreach (var (key, label) in NavPages)
+                    if (NavRow(key, label))
+                        mainTab = key;
+
+                ImGuiHelpers.ScaledDummy(4f);
+                Theme.AccentBar();
+                ImGuiHelpers.ScaledDummy(2f);
+                if (NavRow("Settings", "Settings"))
+                    mainTab = "Settings";
+            }
+        }
+
+        ImGui.SameLine(0, S(8));
+        using var body = ImRaii.Child("##page", new Vector2(0, height), false);
+        if (!body.Success)
             return;
 
-        using (var tab = ImRaii.TabItem("Hotbars"))
+        DrawStatusCard();
+        ImGuiHelpers.ScaledDummy(2f);
+        switch (mainTab)
         {
-            if (tab.Success)
-            {
-                ImGuiHelpers.ScaledDummy(2f);
-                DrawHotbars();
-            }
-        }
-
-        using (var tab = ImRaii.TabItem("Backups"))
-        {
-            if (tab.Success)
-            {
-                ImGuiHelpers.ScaledDummy(2f);
+            case "Backups":
                 DrawBackups();
-            }
-        }
-
-        using (var tab = ImRaii.TabItem("Settings"))
-        {
-            if (tab.Success)
-            {
-                ImGuiHelpers.ScaledDummy(2f);
+                break;
+            case "Settings":
                 DrawSettingsTransfer();
-            }
+                break;
+            default:
+                DrawHotbars();
+                break;
         }
+    }
+
+    /// <summary>One row of the nav rail: flat, with a pink bar and a soft pink wash on the open page.</summary>
+    private bool NavRow(string key, string label)
+    {
+        var h = MathF.Round(ImGui.GetFontSize() * 1.8f);
+        var w = ImGui.GetContentRegionAvail().X;
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton("##nav" + key, new Vector2(w, h));
+        var hovered = ImGui.IsItemHovered();
+        var on = key == mainTab;
+        var dl = ImGui.GetWindowDrawList();
+        var max = pos + new Vector2(w, h);
+        if (on)
+        {
+            dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.Pink with { W = 0.18f }), Theme.R(2));
+            dl.AddRectFilled(pos, pos + new Vector2(S(2), h), ImGui.GetColorU32(Theme.Pink), Theme.R(1));
+        }
+        else if (hovered)
+        {
+            dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.GlassHover), Theme.R(2));
+        }
+        dl.AddText(new Vector2(pos.X + S(10), pos.Y + (h - ImGui.GetFontSize()) / 2f),
+            ImGui.GetColorU32(on ? Theme.Text : Theme.Muted), label);
+        if (hovered)
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        return clicked;
     }
 
     // ---------------------------------------------------------------- "Hotbars" tab
