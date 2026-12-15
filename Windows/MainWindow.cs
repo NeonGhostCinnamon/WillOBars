@@ -20,6 +20,7 @@ public sealed class MainWindow : Window
     private const string GitHubUrl = "https://github.com/NeonGhostCinnamon/WillOBars";
 
     private readonly Plugin plugin;
+    private readonly TitleSparkle titleSparkle = new();
     private readonly NavHighlight navHighlight = new();
     private Configuration Config => plugin.Configuration;
 
@@ -232,6 +233,7 @@ public sealed class MainWindow : Window
             }
         }
 
+        titleSparkle.Update(ImGui.GetWindowDrawList(), winPos, headerMax, overHeader);
         ImGui.SetCursorPos(new Vector2(after.X, Math.Max(after.Y, top.Y + d)));
         ImGui.Dummy(Vector2.Zero);
     }
