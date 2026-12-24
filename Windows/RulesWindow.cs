@@ -131,6 +131,7 @@ public sealed class RulesWindow : Window
 
     public override void Draw()
     {
+        Seasons.Decorate();
         var rule = Rule;
         if (rule == null)
         {

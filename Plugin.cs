@@ -115,6 +115,8 @@ public sealed class Plugin : IDalamudPlugin
             Log.Error("The settings file couldn't be read. Your last good copy is WillOBars.json.bak.");
         }
         config = loaded ?? new Configuration();
+        Seasons.Settings = config.Seasonal;
+        Seasons.Save = () => PluginInterface.SavePluginConfig(config);
         if (config.Normalize())
             PluginInterface.SavePluginConfig(config);
 

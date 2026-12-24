@@ -8,6 +8,8 @@ namespace WillOBars;
 [Serializable]
 public class Configuration : IPluginConfiguration
 {
+    public SeasonSettings Seasonal { get; set; } = new();
+
     public int Version { get; set; } = 3;
 
     /// <summary>One rule per hotbar. Starts empty: the player adds the rules they want.</summary>

@@ -143,6 +143,7 @@ public sealed class MainWindow : Window
 
     public override void Draw()
     {
+        Seasons.Decorate();
         if (minimized)
         {
             DrawMiniBar();
